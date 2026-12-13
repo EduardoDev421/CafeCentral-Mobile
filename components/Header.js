@@ -1,146 +1,113 @@
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
-import { Link } from "expo-router";
+import { Image } from 'expo-image';
+import { Link, router } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { icones } from '../constants/icones';
+import { useAuth } from '../contexts/AuthContext';
+import { supabase } from '../lib/supabase';
+
+const MENU = [
+  { id: 'inicio', texto: 'Início', href: '/' },
+  { id: 'sobre', texto: 'Sobre Nós', href: '/Sobre' },
+  { id: 'cardapio', texto: 'Cardápio', href: '/Cardapio' },
+  { id: 'contato', texto: 'Contato', href: '/Contato' },
+];
 
 export default function Header({ ativo }) {
+  const [aberto, setAberto] = useState(false);
+  const { session } = useAuth();
+
+  const sair = async () => {
+    setAberto(false);
+    try {
+      await supabase.auth.signOut();
+    } catch (erro) {
+      console.warn('Erro ao sair:', erro);
+    }
+    router.replace('/Login'); // igual ao site: depois de sair, vai para o login
+  };
+
   return (
-    <>
-      <View style={styles.header}>
+    <View style={s.topo}>
+      <View style={s.barra}>
+        {/* Botão hambúrguer */}
+        <TouchableOpacity
+          style={s.botaoMenu}
+          onPress={() => setAberto((v) => !v)}
+          accessibilityLabel={aberto ? 'Fechar menu' : 'Abrir menu'}
+        >
+          <Text style={s.hamburguer}>{aberto ? '✕' : '☰'}</Text>
+        </TouchableOpacity>
+
+        {/* Logo */}
         <Link href="/" asChild>
-          <TouchableOpacity>
+          <TouchableOpacity onPress={() => setAberto(false)}>
             <Image
-              source={require("../assets/images/cafecentral.jpg")}
-              style={styles.headerLogo}
+              source={require('../assets/images/cafe_central_logo_classic.png')}
+              style={s.logo}
+              contentFit="contain"
             />
           </TouchableOpacity>
         </Link>
-        <View style={styles.icones}>
-          <Link href="/login" asChild>
-            <TouchableOpacity style={styles.botaoLogin}>
-              <Image
-                source={require("../assets/images/icone_perfil.png")}
-                style={styles.iconeLogin}
-              />
+
+        {/* Ícones */}
+        <View style={s.icones}>
+          {session ? (
+            <TouchableOpacity onPress={sair} accessibilityLabel="Sair da conta" hitSlop={8}>
+              <Image source={icones.sair} style={s.icone} contentFit="contain" />
             </TouchableOpacity>
-          </Link>
-          <Link href="/carrinho" asChild>
-            <TouchableOpacity style={styles.botaoCarrinho}>
-              <Image
-                source={require("../assets/images/icone_carrinho.png")}
-                style={styles.iconeCarrinho}
-              />
-            </TouchableOpacity>
+          ) : (
+            <Link href="/Login" asChild>
+              <TouchableOpacity accessibilityLabel="Entrar">
+                <Image source={icones.login} style={s.icone} contentFit="contain" />
+              </TouchableOpacity>
+            </Link>
+          )}
+          <Link href="/Carrinho" asChild>
+            <TouchableOpacity><Image source={icones.carrinho} style={s.icone} contentFit="contain" /></TouchableOpacity>
           </Link>
         </View>
       </View>
 
-      <View style={styles.hero}>
-        <View style={styles.heroIndex}>
-          <Link href="/" asChild>
-            <TouchableOpacity
-              style={StyleSheet.flatten([
-                styles.menuItem,
-                ativo === "inicio" ? styles.ativo : null
-              ])}
-            >
-              <Text style={styles.textoMenu}>Início</Text>
-            </TouchableOpacity>
-          </Link>
-
-          <Link href="/sobre" asChild>
-            <TouchableOpacity
-              style={StyleSheet.flatten([
-                styles.menuItem,
-                ativo === "sobre" ? styles.ativo : null
-              ])}
-            >
-              <Text style={styles.textoMenu}>Sobre</Text>
-            </TouchableOpacity>
-          </Link>
-
-          <Link href="/contato" asChild>
-            <TouchableOpacity
-              style={StyleSheet.flatten([
-                styles.menuItem,
-                ativo === "contato" ? styles.ativo : null
-              ])}
-            >
-              <Text style={styles.textoMenu}>Contato</Text>
-            </TouchableOpacity>
-          </Link>
+      {/* Menu que abre/fecha */}
+      {aberto && (
+        <View style={s.menu}>
+          {MENU.map((m) => (
+            <Link key={m.id} href={m.href} asChild onPress={() => setAberto(false)}>
+              <TouchableOpacity
+                style={StyleSheet.flatten([s.item, ativo === m.id && s.itemAtivo])}
+              >
+                <Text style={[s.texto, ativo === m.id && s.textoAtivo]}>{m.texto}</Text>
+              </TouchableOpacity>
+            </Link>
+          ))}
         </View>
-      </View>
-    </>
+      )}
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  header: {
-    backgroundColor: "#e6e2e2",
-    alignItems: "center",
-    paddingTop: 10,
-    position: "relative", // 👈 necessário para o absolute funcionar em relação ao header
+const s = StyleSheet.create({
+  topo: { backgroundColor: '#AB886D', paddingHorizontal: 12, paddingVertical: 8 },
+  barra: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  botaoMenu: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  hamburguer: { color: '#FAF7F3', fontSize: 28 },
+  logo: { width: 120, height: 60 },
+  icones: { flexDirection: 'row', gap: 10, width: 66, justifyContent: 'flex-end' },
+  icone: { width: 28, height: 28 },
+  menu: {
+    marginTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(250,247,243,0.3)',
+    paddingTop: 4,
   },
-
-  headerLogo: {
-    width: 200,
-    height: 120,
-    resizeMode: "contain",
+  item: {
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    borderLeftWidth: 4,
+    borderLeftColor: 'transparent',
   },
-
-  icones: {
-    position: "absolute",  // 👈 tira do fluxo normal
-    top: 15,
-    right: 15,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,               // espaçamento entre login e carrinho
-  },
-
-  iconeLogin: {
-    width: 40,
-    height: 40,
-    resizeMode: "contain",
-  },
-
-  iconeCarrinho: {
-    width: 40,
-    height: 40,
-    resizeMode: "contain",
-  },
-
-  // pode remover botaoLogin e botaoCarrinho, não são mais necessários
-
-  hero: {
-    backgroundColor: "#745739",
-    paddingVertical: 10,
-  },
-
-  heroIndex: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    flexWrap: "wrap",
-  },
-
-  menuItem: {
-    backgroundColor: "#dbd5d5",
-    padding: 15,
-    borderRadius: 8,
-    margin: 10,
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.5,
-    shadowRadius: 10,
-    elevation: 5,
-  },
-
-  ativo: {
-    backgroundColor: "#e4ad76",
-  },
-
-  textoMenu: {
-    color: "#000000",
-    fontSize: 15,
-    textAlign: "center",
-  },
+  itemAtivo: { borderLeftColor: '#E4AD76', backgroundColor: 'rgba(0,0,0,0.08)' },
+  texto: { color: '#FAF7F3', fontFamily: 'PlayfairDisplay_700Bold', fontSize: 17 },
+  textoAtivo: { color: '#E4AD76' },
 });

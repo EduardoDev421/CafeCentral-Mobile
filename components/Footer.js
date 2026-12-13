@@ -1,40 +1,17 @@
-import {View, Text, StyleSheet} from 'react-native'
-import { Link } from 'expo-router'
+import { Link } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
 
-
-export default function Footer(){
-    return(
-      <View style={styles.rodape}>
-
-        <Text style={styles.textoRodape}> © 2026 Café Central. Todos os direitos reservados.</Text>
-
-        <Link href='/contato' asChild>
-          <Text style={styles.linkRodape}>Entre em contato</Text>
-        </Link>
-      </View>
-    )
+export default function Footer() {
+  return (
+    <View style={s.rodape}>
+      <Text style={s.texto}>© 2026 Café Central. Todos os Direitos Reservados</Text>
+      <Link href="/Contato" style={s.link}>Entre em Contato</Link>
+    </View>
+  );
 }
 
-const styles = StyleSheet.create({
-    rodape: {
-        backgroundColor: '#3b2a1a',
-        paddingVertical: 25,
-        justifyContent: 'center',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 8,
-    },
-
-    textoRodape: {
-        color: '#fff',
-        textAlign: 'center',
-        fontSize: 14,
-    },
-
-    linkRodape: {
-        color: '#e4ad76',
-        fontWeight: 'bold',
-        fontSize: 15,
-    },
-
-})
+const s = StyleSheet.create({
+  rodape: { backgroundColor: '#202427', padding: 16, alignItems: 'center', gap: 6 },
+  texto: { color: '#fff', fontFamily: 'Inter_400Regular', fontSize: 12, textAlign: 'center' },
+  link: { color: '#E4AD76', fontFamily: 'Inter_400Regular', fontSize: 12 },
+});
